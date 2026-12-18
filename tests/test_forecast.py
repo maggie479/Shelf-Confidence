@@ -12,6 +12,10 @@ from ledger.services import set_opening_balance
 from planning import forecast as fc
 from planning.models import HistoricalSale
 
+import secrets
+
+TEST_PASSWORD = secrets.token_urlsafe(12)  # random each run; these test accounts are deleted after the tests
+
 TODAY = timezone.localdate()
 
 
@@ -108,7 +112,7 @@ def test_forecast_page_shows_only_my_company(client, company, db):
     from django.contrib.auth.models import User
     from accounts.models import Company, Membership
     other = Company.objects.create(name="Other Co")
-    user = User.objects.create_user("out2", "o2@example.com", "pass12345")
+    user = User.objects.create_user("out2", "o2@example.com", TEST_PASSWORD)
     Membership.objects.create(user=user, company=other, role=Membership.OWNER)
     product(company, "SECRET-SKU", 10)
     client.force_login(user)

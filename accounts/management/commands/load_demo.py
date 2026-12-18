@@ -2,7 +2,9 @@
 
     python manage.py load_demo
 
-Sign in as  owner / shelfdemo123  (Owner)  or  employee / shelfdemo123  (Employee).
+Sign in as  owner  (Owner)  or  employee  (Employee). The password comes from
+the DEMO_PASSWORD setting; if it isn't set, a random one is made and printed
+once. No password is written in the code.
 Then start the worker (python manage.py run_worker) to bring in the sample Faire orders.
 """
 from django.contrib.auth.models import User
@@ -17,7 +19,13 @@ from channels.services import import_catalog
 from ledger.services import set_opening_balance
 from planning.models import LowStockSchedule
 
-PASSWORD = "shelfdemo123"
+import os
+import secrets
+
+
+def demo_password():
+    """The demo password: from the DEMO_PASSWORD setting, or a random one."""
+    return os.environ.get("DEMO_PASSWORD") or secrets.token_urlsafe(9)
 
 
 class Command(BaseCommand):
@@ -26,11 +34,12 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         if User.objects.filter(username="owner").exists():
-            raise CommandError("The demo already exists. Sign in as owner / shelfdemo123.")
+            raise CommandError("The demo already exists. Sign in as owner or employee.")
 
+        password = demo_password()
         company = Company.objects.create(name="Demo Candle Co.")
-        owner = User.objects.create_user("owner", "owner@example.com", PASSWORD, first_name="Demo Owner")
-        employee = User.objects.create_user("employee", "employee@example.com", PASSWORD, first_name="Demo Employee")
+        owner = User.objects.create_user("owner", "owner@example.com", password, first_name="Demo Owner")
+        employee = User.objects.create_user("employee", "employee@example.com", password, first_name="Demo Employee")
         Membership.objects.create(user=owner, company=company, role=Membership.OWNER)
         Membership.objects.create(user=employee, company=company, role=Membership.EMPLOYEE)
 
@@ -56,5 +65,8 @@ class Command(BaseCommand):
         call_command("add_demo_history", stdout=self.stdout)
 
         self.stdout.write(self.style.SUCCESS("Demo ready. " + summary))
-        self.stdout.write("Sign in as  owner / shelfdemo123  or  employee / shelfdemo123")
+        if os.environ.get("DEMO_PASSWORD"):
+            self.stdout.write("Sign in as  owner  or  employee  with the DEMO_PASSWORD you set.")
+        else:
+            self.stdout.write(f"Sign in as  owner  or  employee  with this password (shown once): {password}")
         self.stdout.write("Then run  python manage.py run_worker  to bring in the sample Faire orders.")

@@ -45,6 +45,8 @@ python manage.py migrate
 python manage.py load_demo
 ```
 
+It prints a password for the demo users (shown once). To choose your own, run `DEMO_PASSWORD=your-password python manage.py load_demo` instead.
+
 ### 5. Start the app ("front counter")
 
 ```
@@ -53,9 +55,9 @@ python manage.py runserver
 
 Leave this window open. Open your web browser and go to **http://127.0.0.1:8000**
 
-Sign in as:
-- **owner** / **shelfdemo123** (an Owner: can do everything)
-- **employee** / **shelfdemo123** (an Employee: can view, add and edit Products, and record restocks)
+Sign in with the password `load_demo` printed:
+- **owner** (an Owner: can do everything)
+- **employee** (an Employee: can view, add and edit Products, and record restocks)
 
 ### 6. Start the background worker ("back office")
 
@@ -77,7 +79,7 @@ To stop either window, click it and press `Control + C`.
 
 ## Put the online demo on Render
 
-The app is set up to run online as a demo: the website and the background worker run together, and the demo company (owner / employee, password shelfdemo123) is created automatically. The online demo uses a small database that resets when Render restarts it, so it always starts fresh. Live Faire, PostgreSQL, real login and real email are still next steps.
+The app is set up to run online as a demo: the website and the background worker run together, and the demo company (users owner and employee) is created automatically. Render asks you for a DEMO_PASSWORD when you deploy; that's their password. It is never stored in the code. The online demo uses a small database that resets when Render restarts it, so it always starts fresh. Live Faire, PostgreSQL, real login and real email are still next steps.
 
 1. Put this folder on GitHub (GitHub Desktop: File > Add Local Repository > create a repository here > Publish). Keep it **Public** so your instructor can open the code.
 2. Sign in to render.com with GitHub. Click **New > Blueprint**, pick the repository, and click **Apply**. Render reads `render.yaml`.

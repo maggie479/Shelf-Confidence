@@ -12,6 +12,10 @@ from ledger.models import StockMovement, current_count
 from ledger.services import record_restock, set_opening_balance
 from planning.models import HistoricalSale, LowStockList
 
+import secrets
+
+TEST_PASSWORD = secrets.token_urlsafe(12)  # random each run; these test accounts are deleted after the tests
+
 
 @pytest.fixture
 def item(company):
@@ -23,7 +27,7 @@ def item(company):
 @pytest.fixture
 def outsider(db):
     other = Company.objects.create(name="Other Co")
-    user = User.objects.create_user("out", "out@example.com", "pass12345")
+    user = User.objects.create_user("out", "out@example.com", TEST_PASSWORD)
     Membership.objects.create(user=user, company=other, role=Membership.OWNER)
     return user
 

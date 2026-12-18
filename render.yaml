@@ -13,3 +13,5 @@ services:
         value: "0"
       - key: SECRET_KEY
         generateValue: true
+      - key: DEMO_PASSWORD
+        sync: false   # Render asks you to type this when you deploy; it is never stored in the code

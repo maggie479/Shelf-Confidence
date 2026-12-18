@@ -9,6 +9,10 @@ from catalog.models import BundleComponent, Item, SupplyConsumptionRule
 from channels.models import ChannelItemLink, SalesChannel
 from ledger.services import SaleLine, set_opening_balance
 
+import secrets
+
+TEST_PASSWORD = secrets.token_urlsafe(12)  # random each run; these test accounts are deleted after the tests
+
 
 @pytest.fixture
 def company(db):
@@ -17,14 +21,14 @@ def company(db):
 
 @pytest.fixture
 def owner(company):
-    user = User.objects.create_user("own", "own@example.com", "pass12345")
+    user = User.objects.create_user("own", "own@example.com", TEST_PASSWORD)
     Membership.objects.create(user=user, company=company, role=Membership.OWNER)
     return user
 
 
 @pytest.fixture
 def employee(company):
-    user = User.objects.create_user("emp", "emp@example.com", "pass12345")
+    user = User.objects.create_user("emp", "emp@example.com", TEST_PASSWORD)
     Membership.objects.create(user=user, company=company, role=Membership.EMPLOYEE)
     return user
 
