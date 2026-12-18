@@ -505,8 +505,10 @@ def invoice_upload(request):
                 parts.append(f"{s['review']} need review (an item didn't match a product).")
             if s["changed"]:
                 parts.append(f"{s['changed']} changed since last time and need review.")
+            if s["cancelled"]:
+                parts.append(f"{s['cancelled']} cancelled invoice{'s' if s['cancelled'] != 1 else ''} gave stock back.")
             if s["skipped_rows"]:
-                parts.append(f"{s['skipped_rows']} rows weren't paid sales and were left out.")
+                parts.append(f"{s['skipped_rows']} rows weren't orders (drafts, fees or cancelled before counting) and were left out.")
             messages.success(request, " ".join(parts))
             return redirect("invoice_upload")
     counted = ChannelOrder.objects.filter(company=request.company, channel__kind=SalesChannel.PAYPAL,

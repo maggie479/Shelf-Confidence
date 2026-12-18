@@ -1,8 +1,9 @@
 """PayPal invoices: count sales from invoices the store sends through PayPal.
 
 The Owner downloads PayPal's Activity Download report as a CSV (PayPal >
-Reports > Activity download) and uploads it. Each paid invoice is recorded
-through the same Record Sale step as a Faire order, so:
+Reports > Activity download) and uploads it. Every invoice counts as soon as it
+comes in, paid or not (payment is usually due on receipt), through the same
+Record Sale step as a Faire order, so:
 
 - Bundles lower each item inside them and supply rules are applied;
 - uploading the same file twice never counts an invoice twice (the invoice
@@ -32,8 +33,10 @@ SKU_HEADERS = ["item id", "sku", "item sku", "item number"]
 NAME_HEADERS = ["item title", "item name", "name of item", "description"]
 QTY_HEADERS = ["quantity", "qty", "item quantity"]
 STATUS_HEADERS = ["status", "transaction status", "invoice status"]
-# Only paid invoices count. Pending, draft, cancelled, refunded, denied... are skipped.
-PAID = {"", "completed", "paid", "success", "marked as paid", "partially paid"}
+# Every invoice counts as soon as it comes in, paid or not.
+# These never count: drafts weren't sent, and the rest were called off.
+NOT_AN_ORDER = {"draft"}
+CANCELLED = {"canceled", "cancelled", "voided", "void", "denied", "reversed", "refunded", "removed"}
 
 
 def _find(headers, wanted):
@@ -45,7 +48,7 @@ def _find(headers, wanted):
 
 
 def parse_invoices(uploaded_file):
-    """Returns (invoices, skipped_rows). invoices: OrderedDict id -> {"date", "lines"}."""
+    """Returns (invoices, cancelled_ids, skipped_rows). invoices: OrderedDict id -> {"date", "lines"}."""
     raw = uploaded_file.read()
     text = raw.decode("utf-8-sig") if isinstance(raw, bytes) else raw
     rows = list(csv.reader(io.StringIO(text)))
@@ -58,15 +61,22 @@ def parse_invoices(uploaded_file):
     if missing:
         raise UploadError("Couldn't find these columns: " + ", ".join(missing)
                           + ". Download PayPal's Activity report as CSV with the Item ID and Invoice Number fields.")
-    invoices, skipped = OrderedDict(), 0
+    invoices, cancelled, skipped = OrderedDict(), OrderedDict(), 0
     for n, row in enumerate(rows[1:], start=2):
         if not any(cell.strip() for cell in row):
             continue
         cell = lambda i: row[i].strip() if i is not None and i < len(row) else ""
-        if cell(sti).lower() not in PAID:
+        status = cell(sti).lower()
+        invoice_id, sku = cell(idi), cell(si)
+        if status in CANCELLED:
+            if invoice_id:
+                cancelled[invoice_id] = True   # give its stock back if it was counted
+            else:
+                skipped += 1
+            continue
+        if status in NOT_AN_ORDER:
             skipped += 1
             continue
-        invoice_id, sku = cell(idi), cell(si)
         if not invoice_id or not sku:
             skipped += 1  # e.g. a fee or transfer row with no item
             continue
@@ -80,7 +90,9 @@ def parse_invoices(uploaded_file):
         invoice = invoices.setdefault(invoice_id, {"date": _parse_date(cell(di)), "lines": OrderedDict()})
         line = invoice["lines"].setdefault(sku, {"qty": 0, "name": cell(ni)})
         line["qty"] += qty
-    return invoices, skipped
+    for invoice_id in cancelled:
+        invoices.pop(invoice_id, None)        # a cancelled invoice is never counted
+    return invoices, list(cancelled), skipped
 
 
 def paypal_channel(company):
@@ -92,9 +104,9 @@ def paypal_channel(company):
 
 def import_invoices(company, uploaded_file):
     """Records every paid invoice in the file. Returns a summary dict of counts."""
-    invoices, skipped = parse_invoices(uploaded_file)
+    invoices, cancelled_ids, skipped = parse_invoices(uploaded_file)
     channel = paypal_channel(company)
-    summary = {"recorded": 0, "already": 0, "review": 0, "changed": 0, "skipped_rows": skipped}
+    summary = {"recorded": 0, "already": 0, "review": 0, "changed": 0, "cancelled": 0, "skipped_rows": skipped}
     for invoice_id, inv in invoices.items():
         placed_at = timezone.make_aware(datetime.combine(inv["date"], time(12)))
         lines = resolve_lines(channel, [
@@ -106,4 +118,8 @@ def import_invoices(company, uploaded_file):
                ledger.NEEDS_REVIEW: "review", ledger.PAYLOAD_MISMATCH: "changed"}.get(result.outcome)
         if key:
             summary[key] += 1
+    for invoice_id in cancelled_ids:
+        result = ledger.cancel_sale(channel, invoice_id)
+        if result.outcome == ledger.CANCELLED:
+            summary["cancelled"] += 1
     return summary

@@ -217,6 +217,10 @@ def _queue_out_of_stock_reminders(company, item_ids, counts):
         )
 
 
+def _source(channel):
+    return "PayPal invoice" if channel.kind == "PAYPAL" else "Faire order"
+
+
 def cancel_sale(channel, external_order_id):
     """A cancelled Faire order returns its stock, exactly once (decision #4)."""
     with transaction.atomic():
@@ -238,12 +242,12 @@ def cancel_sale(channel, external_order_id):
                 StockMovement(
                     company=order.company, item_id=m.item_id, type=StockMovement.CANCELLATION,
                     quantity=-m.quantity, occurred_at=now, channel_order=order,
-                    sold_in_bundle_id=m.sold_in_bundle_id, note="Faire order cancelled",
+                    sold_in_bundle_id=m.sold_in_bundle_id, note=f"{_source(channel)} cancelled",
                 )
                 for m in sales
             )
         order.status = ChannelOrder.CANCELLED
-        order.note = "Cancelled on Faire." + (" Stock returned." if movements else "")
+        order.note = f"{_source(channel)} cancelled." + (" Stock returned." if movements else "")
         order.save()
         return Result(CANCELLED, order, movements)
 

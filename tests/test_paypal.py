@@ -23,20 +23,20 @@ def upload(text, name="Download.CSV"):
     return SimpleUploadedFile(name, text.encode(), content_type="text/csv")
 
 
-def test_paid_invoices_count_like_orders(shop, company):
+def test_invoices_count_as_soon_as_they_come_in(shop, company):
     summary = import_invoices(company, upload(REPORT))
-    assert summary["recorded"] == 1 and summary["review"] == 1
-    assert summary["skipped_rows"] == 2                     # the pending invoice and the fee row
+    assert summary["recorded"] == 2 and summary["review"] == 1   # paid AND unpaid (pending) invoices count
+    assert summary["skipped_rows"] == 1                     # the fee row has no item
     assert current_count(shop.A) == 100 - 2 - 1             # 2 sold alone + 1 inside the Bundle
     assert current_count(shop.B) == 99 and current_count(shop.C) == 99
-    assert current_count(shop.D) == 100                     # pending invoice not counted
-    assert current_count(shop.box) == 99                    # 1 box for the one counted invoice
+    assert current_count(shop.D) == 95                      # unpaid invoice still lowers stock
+    assert current_count(shop.box) == 98                    # 1 box per counted invoice
 
 
 def test_same_file_twice_counts_once(shop, company):
     import_invoices(company, upload(REPORT))
     again = import_invoices(company, upload(REPORT))
-    assert again["recorded"] == 0 and again["already"] == 1
+    assert again["recorded"] == 0 and again["already"] == 2
     assert current_count(shop.A) == 97
 
 
@@ -45,7 +45,26 @@ def test_unknown_item_waits_for_review_then_counts(shop, company):
     order = ChannelOrder.objects.get(external_order_id="INV-3")
     assert order.status == ChannelOrder.NEEDS_REVIEW
     link_item(order, "ZZZ", shop.D)
-    assert current_count(shop.D) == 99
+    assert current_count(shop.D) == 100 - 5 - 1            # 5 on the unpaid invoice + the linked mug
+
+
+def test_cancelled_invoice_gives_stock_back_once(shop, company):
+    import_invoices(company, upload("Invoice Number,Date,SKU,Quantity,Status\nINV-7,2026-10-25,C,3,Sent\n"))
+    assert current_count(shop.C) == 97
+    cancel = "Invoice Number,Date,SKU,Quantity,Status\nINV-7,2026-10-26,C,3,Cancelled\n"
+    assert import_invoices(company, upload(cancel))["cancelled"] == 1
+    assert current_count(shop.C) == 100
+    import_invoices(company, upload(cancel))                # the same cancellation again changes nothing
+    assert current_count(shop.C) == 100
+
+
+def test_drafts_and_invoices_cancelled_before_counting_never_count(shop, company):
+    text = ("Invoice Number,Date,SKU,Quantity,Status\n"
+            "INV-8,2026-10-25,C,3,Draft\n"
+            "INV-9,2026-10-25,D,4,Voided\n")
+    summary = import_invoices(company, upload(text))
+    assert summary["recorded"] == 0
+    assert current_count(shop.C) == 100 and current_count(shop.D) == 100
 
 
 def test_simple_csv_works(shop, company):
@@ -68,7 +87,7 @@ def test_owner_can_upload_on_screen(client, owner, shop):
     client.force_login(owner)
     response = client.post(reverse("invoice_upload"), {"file": upload(REPORT)}, follow=True)
     assert response.status_code == 200
-    assert b"Counted 1 invoice" in response.content
+    assert b"Counted 2 invoices" in response.content
     orders = client.get(reverse("orders")).content
     assert b"PayPal invoice" in orders and b"INV-1" in orders
 
