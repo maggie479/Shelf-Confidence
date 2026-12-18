@@ -11,7 +11,7 @@ NAV = {
     "low_stock": "low_stock",
     "forecast": "forecast",
     "settings": "settings", "supply_rules": "settings", "faire": "settings", "history_upload": "settings",
-    "team": "settings", "get_started": "settings",
+    "team": "settings", "team_permissions": "settings", "get_started": "settings",
 }
 
 

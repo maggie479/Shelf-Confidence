@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load ui %}
 {% block title %}Live Inventory · Shelf Confidence{% endblock %}
 {% block page_title %}Live Inventory{% endblock %}
-{% block actions %}<a class="btn" href="{% url 'restock' %}">{% icon "restock" 16 %}Record restock</a>{% endblock %}
+{% block actions %}{% if request.membership.may_restock %}<a class="btn" href="{% url 'restock' %}">{% icon "restock" 16 %}Record restock</a>{% endif %}{% endblock %}
 {% block content %}
 <p class="muted" style="margin:0 0 16px">Every product, bundle and supply, updating by itself every 10 seconds. A count below zero means a sale arrived before its restock was recorded.</p>
 <div class="table-card" hx-get="{% url 'stock_table' %}" hx-trigger="every 10s" hx-swap="innerHTML">

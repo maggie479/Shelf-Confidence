@@ -41,4 +41,5 @@ urlpatterns = [
     path("forecast/", views.forecast, name="forecast"),
     path("invoices/", views.invoice_upload, name="invoice_upload"),
     path("team/", views.team, name="team"),
+    path("team/<int:pk>/permissions/", views.team_permissions, name="team_permissions"),
 ]

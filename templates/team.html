@@ -3,11 +3,23 @@
 {% block content %}
 <div class="form-page" style="max-width:820px">
   <h2>Team</h2>
-  <p class="lead">Employees can view the Dashboard, add and edit products, and record restocks.</p>
+  <p class="lead">Employees can always view the Dashboard. Tick what each Employee is allowed to do, then press Save. Owner-only tasks (Faire, uploads, supply rules, the review list, deleting) stay with the Owner.</p>
   <div class="table-card" style="margin-bottom:16px">
     <table>
-      <thead><tr><th>Name</th><th>Username</th><th>Role</th></tr></thead>
-      <tbody>{% for m in members %}<tr><td><div style="display:flex;align-items:center;gap:10px"><span class="avatar">{{ m.user|initials }}</span><span class="strong">{{ m.user.first_name|default:m.user.username }}</span></div></td><td class="muted">{{ m.user.username }}</td><td><span class="pill neutral">{{ m.get_role_display }}</span></td></tr>{% endfor %}</tbody>
+      <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Add products</th><th>Edit products</th><th>Record restocks</th><th></th></tr></thead>
+      <tbody>{% for m in members %}<tr>
+        <td><div style="display:flex;align-items:center;gap:10px"><span class="avatar">{{ m.user|initials }}</span><span class="strong">{{ m.user.first_name|default:m.user.username }}</span></div></td>
+        <td class="muted">{{ m.user.username }}</td>
+        <td><span class="pill neutral">{{ m.get_role_display }}</span></td>
+        {% if m.is_owner %}
+        <td class="muted">Always</td><td class="muted">Always</td><td class="muted">Always</td><td></td>
+        {% else %}
+        <td><input form="perm-{{ m.pk }}" type="checkbox" name="can_add_items" aria-label="{{ m.user.username }} can add products"{% if m.can_add_items %} checked{% endif %}></td>
+        <td><input form="perm-{{ m.pk }}" type="checkbox" name="can_edit_items" aria-label="{{ m.user.username }} can edit products"{% if m.can_edit_items %} checked{% endif %}></td>
+        <td><input form="perm-{{ m.pk }}" type="checkbox" name="can_restock" aria-label="{{ m.user.username }} can record restocks"{% if m.can_restock %} checked{% endif %}></td>
+        <td><form id="perm-{{ m.pk }}" method="post" action="{% url 'team_permissions' m.pk %}">{% csrf_token %}<button class="btn secondary">Save</button></form></td>
+        {% endif %}
+      </tr>{% endfor %}</tbody>
     </table>
   </div>
   <form method="post" novalidate>{% csrf_token %}

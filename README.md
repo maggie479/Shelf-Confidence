@@ -92,7 +92,8 @@ The free plan sleeps after about 15 minutes without visitors; the first visit af
 ## New in this version
 
 - **Forecast** (menu: Forecast). For each product and supply it averages the last 8 weeks of sales (Faire sales minus cancelled ones, plus uploaded past sales) and shows when it runs out, an order-by date (run-out date minus the item's lead time) and a suggested amount (enough for the lead time plus 30 days). Items with less than 8 weeks of history say so. Set an item's lead time on its edit page. The demo includes 10 weeks of sample past sales so there's something to see.
-- **PayPal invoices** (Orders > Upload PayPal invoices, Owners only). Upload PayPal's Activity download report as CSV. Each paid invoice lowers your counts exactly like a Faire order (Bundles and supply rules included), the same invoice never counts twice, and unknown items go to the review list.
+- **PayPal invoices** (Orders > Upload PayPal invoices, Owners only). Upload PayPal's Activity download report as CSV. Every invoice except drafts lowers your counts as soon as it comes in, paid or not, exactly like a Faire order; cancelled invoices give the stock back (Bundles and supply rules included), the same invoice never counts twice, and unknown items go to the review list.
+- **Employee permissions** (Settings > Team, Owners only). Tick or untick what each Employee can do: add products, edit products, record restocks. All are on for new Employees. Turned-off actions disappear from their screens and are blocked if they try the web address directly. Owners can always do everything.
 - **Supply rules refuse bad settings.** "Units that fit in one" must be at least 1 (found by my unit test plan).
 
 After updating, run these once in Terminal (with the toolbox switched on):

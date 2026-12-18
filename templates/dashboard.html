@@ -12,7 +12,7 @@
     {% if channel and request.membership.is_owner %}
     <form method="post" action="{% url 'faire_check' %}">{% csrf_token %}<button class="btn secondary">{% icon "refresh" 16 %}Check Faire now</button></form>
     {% endif %}
-    <a class="btn" href="{% url 'item_add' %}">{% icon "plus" 16 %}Add Product</a>
+    {% if request.membership.may_add %}<a class="btn" href="{% url 'item_add' %}">{% icon "plus" 16 %}Add Product</a>{% endif %}
   </div>
 </div>
 

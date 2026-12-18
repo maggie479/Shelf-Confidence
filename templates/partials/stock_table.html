@@ -14,6 +14,6 @@
     {% endif %}
   </tr>
   {% empty %}
-  <tr><td colspan="6" class="muted">No items yet. <a href="{% url 'item_add' %}">Add one</a>.</td></tr>
+  <tr><td colspan="6" class="muted">No items yet.{% if request.membership.may_add %} <a href="{% url 'item_add' %}">Add one</a>.{% endif %}</td></tr>
   {% endfor %}
 </table>

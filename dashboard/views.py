@@ -10,7 +10,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import Company, Membership
-from accounts.permissions import company_required, owner_required
+from accounts.permissions import company_required, owner_required, permission_required
 from catalog.models import BundleComponent, Item, SupplyConsumptionRule
 from channels.models import ChannelOrder, SalesChannel
 from channels.paypal import import_invoices
@@ -155,7 +155,7 @@ def _nav_for(item):
     return "supplies" if item.kind == Item.SUPPLY else "products"
 
 
-@company_required
+@permission_required("can_add_items")
 def item_add(request):
     kind = request.GET.get("kind", Item.PRODUCT)
     form = forms.ProductForm(
@@ -180,7 +180,7 @@ def item_add(request):
     })
 
 
-@company_required
+@permission_required("can_edit_items")
 def item_edit(request, pk):
     item = get_object_or_404(Item, pk=pk, company=request.company)
     form = forms.ItemEditForm(request.POST or None, instance=item, company=request.company)
@@ -245,7 +245,7 @@ def component_remove(request, pk, component_pk):
 
 # ------------------------------------------------------------------ stock entries
 
-@company_required
+@permission_required("can_restock")
 def restock(request, pk=None):
     """FR-13: new stock arrived. Owners and Employees can do this."""
     initial = None
@@ -468,8 +468,21 @@ def team(request):
         Membership.objects.create(user=user, company=request.company, role=Membership.EMPLOYEE)
         messages.success(request, f"Added {d['your_name']}. Share their username and password with them.")
         return redirect("team")
-    members = request.company.memberships.select_related("user")
+    members = request.company.memberships.select_related("user").order_by("role", "user__username")
     return render(request, "team.html", {"form": form, "members": members})
+
+
+@owner_required
+@require_POST
+def team_permissions(request, pk):
+    """Owner turns an Employee's abilities on or off (ticked boxes are on)."""
+    member = get_object_or_404(Membership, pk=pk, company=request.company, role=Membership.EMPLOYEE)
+    for permission in Membership.PERMISSIONS:
+        setattr(member, permission, request.POST.get(permission) == "on")
+    member.save(update_fields=Membership.PERMISSIONS)
+    name = member.user.first_name or member.user.username
+    messages.success(request, f"Updated what {name} can do.")
+    return redirect("team")
 
 
 # ------------------------------------------------------------------ forecast (FR-20)

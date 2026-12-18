@@ -5,9 +5,9 @@
   {% else %}{% url 'item_list' as back %}{% include "partials/crumbs.html" with back=back parent="Products" here=item.name %}{% endif %}
 {% endblock %}
 {% block actions %}
-  <a class="btn secondary" href="{% url 'item_edit' item.pk %}">{% icon "pencil" 15 %}Edit</a>
+  {% if request.membership.may_edit %}<a class="btn secondary" href="{% url 'item_edit' item.pk %}">{% icon "pencil" 15 %}Edit</a>{% endif %}
   {% if request.membership.is_owner %}<a class="btn secondary" href="{% url 'item_archive' item.pk %}">Delete</a>{% endif %}
-  {% if item.has_stock %}<a class="btn" href="{% url 'item_restock' item.pk %}">{% icon "restock" 16 %}Record restock</a>{% endif %}
+  {% if item.has_stock and request.membership.may_restock %}<a class="btn" href="{% url 'item_restock' item.pk %}">{% icon "restock" 16 %}Record restock</a>{% endif %}
 {% endblock %}
 {% block content %}
 <div class="hello">

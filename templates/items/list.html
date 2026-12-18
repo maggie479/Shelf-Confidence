@@ -3,7 +3,7 @@
 <h1>Items</h1>
 <p class="tabs">
   {% for value, label in kinds %}<a class="{% if value == kind %}active{% endif %}" href="?kind={{ value }}">{{ label }}s</a>{% endfor %}
-  <a class="btn" style="float:right" href="{% url 'item_add' %}?kind={{ kind }}">Add</a>
+  {% if request.membership.may_add %}<a class="btn" style="float:right" href="{% url 'item_add' %}?kind={{ kind }}">Add</a>{% endif %}
 </p>
 <table>
   <tr><th>Name</th><th>SKU</th><th class="num">Count</th><th class="num">Warn below</th></tr>
