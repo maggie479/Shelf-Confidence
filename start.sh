@@ -7,4 +7,4 @@ python manage.py migrate --no-input
 python manage.py load_demo || true
 python manage.py add_demo_history || true
 python manage.py run_worker &
-exec gunicorn config.wsgi --bind 0.0.0.0:${PORT:-8000} --workers 2
+exec gunicorn config.wsgi --bind 0.0.0.0:${PORT:-10000} --workers 1 --threads 4 --timeout 120
