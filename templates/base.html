@@ -1,0 +1,63 @@
+{% load ui %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Shelf Confidence{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  {% include "partials/styles.html" %}
+</head>
+<body>
+{% if request.company %}
+<div class="app">
+  <aside class="sidebar">
+    <a class="logo" href="{% url 'dashboard' %}"><span class="logo-mark">{% icon "logo" 18 %}</span><span class="text">Shelf Confidence</span></a>
+    <nav class="nav">
+      <a class="nav-link {% if nav_active == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">{% icon "dashboard" %}Dashboard</a>
+      <a class="nav-link {% if nav_active == 'products' %}active{% endif %}" href="{% url 'item_list' %}">{% icon "products" %}Products</a>
+      <a class="nav-link {% if nav_active == 'supplies' %}active{% endif %}" href="{% url 'supply_list' %}">{% icon "supplies" %}Supplies</a>
+      <a class="nav-link {% if nav_active == 'live' %}active{% endif %}" href="{% url 'live_inventory' %}">{% icon "live" %}Live Inventory</a>
+      <a class="nav-link {% if nav_active == 'orders' %}active{% endif %}" href="{% url 'orders' %}">{% icon "orders" %}Orders{% if nav_review_count %}<span class="nav-count" title="Orders needing review">{{ nav_review_count }}</span>{% endif %}</a>
+      <a class="nav-link {% if nav_active == 'low_stock' %}active{% endif %}" href="{% url 'low_stock' %}">{% icon "list" %}Low-Stock Lists</a>
+      <a class="nav-link {% if nav_active == 'forecast' %}active{% endif %}" href="{% url 'forecast' %}">{% icon "trend" %}Forecast</a>
+      <a class="nav-link {% if nav_active == 'settings' %}active{% endif %}" href="{% url 'settings' %}">{% icon "settings" %}Settings</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span class="avatar">{{ request.user|initials }}</span>
+      <div class="who">
+        <div class="who-name">{{ request.user.first_name|default:request.user.username }}</div>
+        <div class="who-role">{{ request.membership.get_role_display }}</div>
+      </div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" title="Sign out" aria-label="Sign out">{% icon "logout" %}</button></form>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      {% block topbar %}<h1 class="page-title">{% block page_title %}{% endblock %}</h1>{% endblock %}
+      <div class="topbar-right">
+        {% block search %}
+        <form class="search" method="get" action="{% url 'item_list' %}" role="search">
+          {% icon "search" 16 %}<input type="text" name="q" placeholder="Search products or SKU" value="{{ q|default:'' }}" aria-label="Search products or SKU">
+        </form>
+        {% endblock %}
+        {% block actions %}{% endblock %}
+      </div>
+    </header>
+    <div class="content">
+{% else %}
+<div class="auth-wrap">
+  <div class="auth-logo"><span class="logo-mark">{% icon "logo" 18 %}</span>Shelf Confidence</div>
+{% endif %}
+      {% if messages %}<ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{% if m.tags == "error" %}{% icon "alert" 16 %}{% else %}{% icon "check" 16 %}{% endif %}{{ m }}</li>{% endfor %}</ul>{% endif %}
+      {% block content %}{% endblock %}
+{% if request.company %}
+    </div>
+  </div>
+</div>
+{% else %}
+</div>
+{% endif %}
+</body>
+</html>

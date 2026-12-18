@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Products · Shelf Confidence{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'item_add' %}">{% icon "plus" 16 %}Add Product</a>{% endblock %}
+{% block content %}
+{% include "items/_toolbar.html" with noun="products" %}
+<div class="table-card">
+  <table>
+    <thead><tr><th>Product</th><th>SKU</th><th>Bundle</th><th>Platform</th><th class="num">On hand</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in page %}
+      <tr>
+        <td><a class="strong" href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a></td>
+        <td class="muted">{{ r.item.sku }}</td>
+        <td>{% if r.is_bundle %}<span class="pill neutral">{{ r.parts }} item{{ r.parts|pluralize }}</span>{% else %}<span class="faint">—</span>{% endif %}</td>
+        <td class="muted">{% if r.on_faire %}Faire{% else %}<span class="faint">—</span>{% endif %}</td>
+        <td class="num c-{{ r.status }}">{{ r.count }}{% if r.is_bundle %}<div class="faint small" style="font-weight:400">can make</div>{% endif %}</td>
+        <td>{% status_pill r.status %}</td>
+        <td class="num"><a class="edit-link" href="{% url 'item_edit' r.item.pk %}" title="Edit" aria-label="Edit {{ r.item.name }}">{% icon "pencil" 16 %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="7" class="empty">{% if q %}No products match “{{ q }}”.{% else %}No products here yet. <a class="strong" href="{% url 'item_add' %}">Add one</a>.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "items/_pager.html" with noun="products" %}
+</div>
+{% endblock %}

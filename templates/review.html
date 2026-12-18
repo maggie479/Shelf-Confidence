@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'orders' as back %}{% include "partials/crumbs.html" with back=back parent="Orders" here="Review list" %}{% endblock %}
+{% block content %}
+<div class="form-page" style="max-width:860px">
+  <h2>Review list</h2>
+  <p class="lead">These orders haven't changed any stock yet. Link each unknown item to one of your products and the order counts right away, or set the order aside.</p>
+  {% for o in orders %}
+  <div class="form-card">
+    <div class="card-head">
+      <div><h3 class="card-title">Order {{ o.external_order_id }}</h3><div class="card-sub">Placed {{ o.placed_at|date:"M j, g:i A" }}</div></div>
+      <span class="pill out">Needs review</span>
+    </div>
+    <p class="c-out" style="margin:0 0 12px;display:flex;gap:6px;align-items:center">{% icon "alert" 15 %}{{ o.note }}</p>
+    <table>
+      <thead><tr><th>Item (Faire or PayPal)</th><th class="num">Qty</th><th>Linked to</th></tr></thead>
+      <tbody>
+      {% for l in o.lines.all %}
+        <tr><td><span class="strong">{{ l.name|default:l.external_item_id }}</span><div class="sub-sku">{{ l.sku }}</div></td><td class="num">{{ l.quantity }}</td>
+          <td>{% if l.external_item_id in linked %}<span class="pill in">Linked</span>
+              {% elif o.status == "NEEDS_REVIEW" %}
+              <form method="post" action="{% url 'review_link' o.pk %}" class="inline-form">{% csrf_token %}
+                <input type="hidden" name="external_item_id" value="{{ l.external_item_id }}">
+                <div class="field">{{ link_form.product }}</div><button class="btn">Link</button>
+              </form>{% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <form method="post" action="{% url 'review_ignore' o.pk %}" style="margin-top:16px">{% csrf_token %}
+      <button class="btn secondary">{% if o.status == "PAYLOAD_MISMATCH" %}Keep the original version{% else %}Ignore this order{% endif %}</button>
+    </form>
+  </div>
+  {% empty %}
+  <div class="form-card" style="display:flex;gap:8px;align-items:center"><span class="c-in">{% icon "check" %}</span>Nothing to review. Every order and invoice is counted.</div>
+  {% endfor %}
+  <p class="muted">Missing product? <a class="strong" href="{% url 'item_add' %}">Add it</a> first, then link it here.</p>
+</div>
+{% endblock %}

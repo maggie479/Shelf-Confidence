@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'orders' as back %}{% include "partials/crumbs.html" with back=back parent="Orders" here="PayPal invoices" %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>Upload PayPal invoices</h2>
+  <p class="lead">Each paid invoice lowers your counts just like a Faire order: Bundles and supply rules included. Uploading the same invoice again never counts it twice. {{ counted }} PayPal invoice{{ counted|pluralize }} counted so far.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="form-card">
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <p class="muted small" style="margin:16px 0 0;line-height:1.5">In PayPal, go to Reports › Activity download, choose CSV, and include the Invoice Number and Item ID fields. Item IDs should be your SKUs; any that don’t match a product go to the review list. Only paid (Completed) rows count. A simple CSV with Invoice Number, Date, SKU and Quantity columns works too.</p>
+    </div>
+    <div class="form-foot"><button class="btn lg">{% icon "upload" 16 %}Upload</button></div>
+  </form>
+</div>
+{% endblock %}

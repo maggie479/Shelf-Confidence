@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'settings' as back %}{% include "partials/crumbs.html" with back=back parent="Settings" here="Past sales" %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>Upload past sales</h2>
+  <p class="lead">Used by the Forecast, together with your Faire sales. It does not change your current counts. {{ total }} past sale{{ total|pluralize }} saved so far.</p>
+  <form method="post" enctype="multipart/form-data">{% csrf_token %}
+    <div class="form-card">
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <p class="muted small" style="margin:16px 0 0;line-height:1.5">The first row must name the columns: a date column (e.g. “Date” or “Order Date”), a “SKU” column and a “Quantity” (or “Qty”) column. Dates like 2026-10-26 or 10/26/2026 both work.</p>
+    </div>
+    <div class="form-foot"><button class="btn lg">{% icon "upload" 16 %}Upload</button></div>
+  </form>
+</div>
+{% endblock %}

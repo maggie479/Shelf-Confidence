@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'settings' as back %}{% include "partials/crumbs.html" with back=back parent="Settings" here="Faire connection" %}{% endblock %}
+{% block content %}
+<div class="form-page" style="max-width:820px">
+  <h2>Faire connection</h2>
+  <p class="lead">Read-only: Shelf Confidence never changes anything on Faire.</p>
+  {% if not channel %}
+  <div class="form-card">
+    <h3 class="card-title">Connect Faire</h3>
+    <p class="muted" style="line-height:1.5">Connecting a real Faire account needs Faire to approve Shelf Confidence as an app first. Until then, try everything with sample Faire orders.</p>
+    <form method="post" action="{% url 'faire_connect_sample' %}">{% csrf_token %}<button class="btn">{% icon "plug" 16 %}Use sample Faire data</button></form>
+  </div>
+  {% else %}
+  <div class="stats" style="grid-template-columns:1fr 1fr">
+    <div class="card stat"><div class="label">Connection</div><div class="value" style="font-size:20px">{{ channel.get_mode_display }}</div><div class="hint">Checked every 30 seconds while the worker runs</div></div>
+    <div class="card stat"><div class="label">Last successful check</div><div class="value" style="font-size:20px">{% if channel.last_successful_sync_at %}{{ channel.last_successful_sync_at|date:"M j, g:i A" }}{% else %}Not yet{% endif %}</div>
+      {% if channel.last_error %}<div class="c-out small">{{ channel.last_error|truncatechars:140 }}</div>{% else %}<div class="hint">No problems</div>{% endif %}</div>
+  </div>
+  <div class="form-card">
+    <div class="card-head"><div><h3 class="card-title">Import products and stock</h3><div class="card-sub">Matches your existing SKUs; anything new becomes a product. Starting counts are only set where none exist.</div></div></div>
+    <div class="actions">
+      <form method="post" action="{% url 'faire_import' %}">{% csrf_token %}<button class="btn">{% icon "upload" 16 %}Import now</button></form>
+      <form method="post" action="{% url 'faire_check' %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'faire' %}"><button class="btn secondary">{% icon "refresh" 16 %}Check for orders now</button></form>
+    </div>
+  </div>
+  {% if jobs %}
+  <div class="table-card">
+    <table>
+      <thead><tr><th>Started</th><th>Task</th><th>Status</th><th>Result</th></tr></thead>
+      <tbody>{% for j in jobs %}<tr><td class="muted">{{ j.created_at|date:"M j, g:i A" }}</td><td>{{ j.get_kind_display }}</td>
+        <td>{% if j.status == "DONE" %}<span class="pill in">Done</span>{% elif j.status == "FAILED" %}<span class="pill out">Failed</span>{% else %}<span class="pill neutral">{{ j.get_status_display }}</span>{% endif %}</td>
+        <td class="muted">{{ j.result }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% load ui %}<div class="toolbar">
+  <div class="chips">
+    <a class="chip {% if status == 'all' %}active{% endif %}" href="{% qs status=None page=None %}">All · {{ tallies.all }}</a>
+    <a class="chip {% if status == 'in' %}active{% endif %}" href="{% qs status='in' page=None %}">In stock · {{ tallies.in }}</a>
+    <a class="chip {% if status == 'low' %}active{% endif %}" href="{% qs status='low' page=None %}">Low · {{ tallies.low }}</a>
+    <a class="chip {% if status == 'out' %}active{% endif %}" href="{% qs status='out' page=None %}">Out · {{ tallies.out }}</a>
+    {% if q %}<a class="chip" href="{% qs q=None page=None %}" title="Clear search">“{{ q }}” ✕</a>{% endif %}
+  </div>
+  <form class="sort" method="get">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    {% if status != "all" %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <label for="sort">Sort by</label>
+    <select id="sort" name="sort" onchange="this.form.submit()">
+      {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>

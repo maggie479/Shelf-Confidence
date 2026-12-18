@@ -1,0 +1,7 @@
+[
+  {"item_id": "faire-item-101", "sku": "CND-LAV", "name": "Lavender Candle", "inventory": 300},
+  {"item_id": "faire-item-102", "sku": "CND-CED", "name": "Cedar Candle", "inventory": 120},
+  {"item_id": "faire-item-103", "sku": "CND-CIT", "name": "Citrus Candle", "inventory": 150},
+  {"item_id": "faire-item-104", "sku": "MATCH-01", "name": "Match Jar", "inventory": 80},
+  {"item_id": "faire-item-105", "sku": "GIFT-3", "name": "Candle Gift Set (3)", "inventory": null}
+]

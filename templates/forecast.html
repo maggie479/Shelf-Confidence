@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Forecast · Shelf Confidence{% endblock %}
+{% block page_title %}Forecast{% endblock %}
+{% block content %}
+<div class="stack">
+  <div class="card">
+    <div class="card-head"><div><h3 class="card-title">When to order or make more</h3>
+      <div class="card-sub">{{ order_now }} to order now · {{ order_soon }} to order this week</div></div></div>
+    <table>
+      <thead><tr><th>Item · SKU</th><th class="num">On hand</th><th class="num">Sold / day</th><th class="num">Runs out</th><th class="num">Order by</th><th class="num">Suggested</th><th class="num">Status</th></tr></thead>
+      <tbody>
+      {% for f in rows %}
+        <tr>
+          <td><a class="strong" href="{% url 'item_detail' f.item.pk %}">{{ f.item.name }}</a><div class="sub-sku">{{ f.item.sku }}{% if f.item.kind == "SUPPLY" %} · supply{% endif %} · lead time {{ f.item.lead_time_days }} days</div></td>
+          <td class="num">{{ f.count }}</td>
+          {% if f.status == "not_enough_history" %}
+            <td colspan="4" class="muted">Not enough history yet: {{ f.history_days }} of 56 days</td>
+            <td class="num"><span class="pill neutral">Waiting</span></td>
+          {% elif f.status == "no_sales" %}
+            <td colspan="4" class="muted">No sales in the last {{ window_weeks }} weeks</td>
+            <td class="num"><span class="pill neutral">No sales</span></td>
+          {% else %}
+            <td class="num">{{ f.daily|floatformat:1 }}</td>
+            <td class="num">{{ f.runs_out|date:"M j" }}</td>
+            <td class="num {% if f.status == 'order_now' %}c-out{% elif f.status == 'order_soon' %}c-low{% endif %}">{{ f.order_by|date:"M j" }}</td>
+            <td class="num">{{ f.suggested }}</td>
+            <td class="num">{% if f.status == "order_now" %}<span class="pill out">Order now</span>{% elif f.status == "order_soon" %}<span class="pill low">This week</span>{% else %}<span class="pill in">On track</span>{% endif %}</td>
+          {% endif %}
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">No products or supplies yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3 class="card-title">How it works</h3>
+    <p class="muted" style="line-height:1.6;margin:10px 0 0">It averages each item’s sales over the last {{ window_weeks }} weeks: Faire sales (minus cancelled ones) plus any past sales you uploaded.</p>
+    <p class="muted" style="line-height:1.6">The <b>order-by date</b> is the day it would run out, minus its lead time. The <b>suggested amount</b> covers the lead time plus {{ cover_days }} more days.</p>
+    <p class="muted small" style="line-height:1.5;margin:0">A simple average, not a guarantee. It never changes your counts. Set an item’s lead time on its edit page.</p>
+  </div>
+</div>
+{% endblock %}

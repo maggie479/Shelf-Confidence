@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Items</h1>
+<p class="tabs">
+  {% for value, label in kinds %}<a class="{% if value == kind %}active{% endif %}" href="?kind={{ value }}">{{ label }}s</a>{% endfor %}
+  <a class="btn" style="float:right" href="{% url 'item_add' %}?kind={{ kind }}">Add</a>
+</p>
+<table>
+  <tr><th>Name</th><th>SKU</th><th class="num">Count</th><th class="num">Warn below</th></tr>
+  {% for item, count in rows %}
+  <tr><td><a href="{% url 'item_detail' item.pk %}">{{ item.name }}</a></td><td>{{ item.sku }}</td>
+      <td class="num {% if count < 0 %}neg{% endif %}">{% if item.has_stock %}{{ count }}{% else %}—{% endif %}</td>
+      <td class="num">{{ item.low_stock_limit|default:"—" }}</td></tr>
+  {% empty %}
+  <tr><td colspan="4" class="muted">None yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

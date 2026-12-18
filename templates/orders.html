@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Orders · Shelf Confidence{% endblock %}
+{% block page_title %}Orders{% endblock %}
+{% block actions %}{% if request.membership.is_owner %}<a class="btn secondary" href="{% url 'invoice_upload' %}">{% icon "upload" 16 %}Upload PayPal invoices</a>{% endif %}{% if review_count and request.membership.is_owner %}<a class="btn" href="{% url 'review' %}">Review {{ review_count }} order{{ review_count|pluralize }}</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="toolbar">
+  <div class="chips">
+    <a class="chip {% if show != 'review' %}active{% endif %}" href="?">All</a>
+    <a class="chip {% if show == 'review' %}active{% endif %}" href="?show=review">Needs review · {{ review_count }}</a>
+  </div>
+  <span class="muted">Faire orders count once accepted; a cancelled one returns its stock. PayPal invoices count once paid.</span>
+</div>
+<div class="table-card">
+  <table>
+    <thead><tr><th>Order</th><th>From</th><th>Placed</th><th>Items</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td class="strong">{{ o.external_order_id }}</td>
+        <td class="muted">{% if o.channel.kind == "PAYPAL" %}PayPal invoice{% else %}Faire{% endif %}</td>
+        <td class="muted">{{ o.placed_at|date:"M j, g:i A" }}</td>
+        <td>{% for l in o.lines.all %}<div>{{ l.quantity }} × {{ l.name|default:l.sku }}</div>{% endfor %}</td>
+        <td>{% if o.needs_review %}<span class="pill out">Needs review</span>{% elif o.status == "RECORDED" %}<span class="pill in">Counted</span>{% else %}<span class="pill neutral">{{ o.get_status_display }}</span>{% endif %}
+            {% if o.note %}<div class="muted small" style="margin-top:4px">{{ o.note }}</div>{% endif %}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5" class="empty">No orders {% if show == 'review' %}need review{% else %}yet{% endif %}.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+# Tools Shelf Confidence needs. Install with:  pip install -r requirements.txt
+Django>=5.2,<6.0          # the website kit
+httpx>=0.28,<1.0          # talks to Faire
+dj-database-url>=3.0,<4.0 # reads the database address on a real host
+psycopg[binary]>=3.2,<4.0 # lets the app use PostgreSQL on a real host
+pytest>=8.0               # runs the automatic checks
+pytest-django>=4.9
+gunicorn>=23.0           # runs the website on a host
+whitenoise>=6.7          # serves CSS and images on a host

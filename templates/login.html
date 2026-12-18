@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Shelf Confidence{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <div class="form-card">
+    <h2 style="margin:0 0 4px;font-size:22px">Sign in</h2>
+    <p class="muted" style="margin:0 0 20px">Welcome back.</p>
+    <form method="post">{% csrf_token %}
+      {% if form.non_field_errors %}<p class="c-out" style="margin-top:0">Your username and password didn't match. Please try again.</p>{% endif %}
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <button class="btn block lg" style="margin-top:4px">Sign in</button>
+    </form>
+  </div>
+  <p class="muted" style="text-align:center">New company? <a class="strong" href="{% url 'signup' %}">Create an account</a></p>
+</div>
+{% endblock %}

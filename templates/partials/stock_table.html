@@ -1,0 +1,19 @@
+<table>
+  <tr><th>Item</th><th>SKU</th><th>Type</th><th class="num">Count</th><th class="num">Warn below</th><th></th></tr>
+  {% for r in rows %}
+  <tr>
+    <td><a href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a></td>
+    <td>{{ r.item.sku }}</td>
+    <td>{{ r.item.get_kind_display }}</td>
+    {% if r.item.has_stock %}
+      <td class="num {% if r.negative %}neg{% endif %}">{{ r.count }}</td>
+      <td class="num">{{ r.item.low_stock_limit|default:"—" }}</td>
+      <td>{% if r.count <= 0 %}<span class="badge out">Out of stock</span>{% elif r.low %}<span class="badge low">Running low</span>{% endif %}</td>
+    {% else %}
+      <td class="num muted" colspan="2">Counted through its items</td><td></td>
+    {% endif %}
+  </tr>
+  {% empty %}
+  <tr><td colspan="6" class="muted">No items yet. <a href="{% url 'item_add' %}">Add one</a>.</td></tr>
+  {% endfor %}
+</table>

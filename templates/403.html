@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block page_title %}Owners only{% endblock %}
+{% block content %}
+<div class="form-page"><div class="form-card">
+  <h2 style="margin-top:0">Only Owners can do this</h2>
+  <p class="muted">Ask an Owner of your company if you need this done.</p>
+  <a class="btn" href="{% url 'dashboard' %}">Back to the Dashboard</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Low-Stock Lists · Shelf Confidence{% endblock %}
+{% block page_title %}Low-Stock Lists{% endblock %}
+{% block actions %}{% if request.membership.is_owner %}<form method="post" action="{% url 'low_stock_now' %}">{% csrf_token %}<button class="btn">{% icon "plus" 16 %}Make a list now</button></form>{% endif %}{% endblock %}
+{% block content %}
+<div class="two-col">
+  <div class="stack">
+    {% for lst in lists %}
+    <div class="card">
+      <div class="card-head"><div><h3 class="card-title">{{ lst.generated_at|date:"l, M j" }}</h3><div class="card-sub">Made {{ lst.generated_at|date:"g:i A" }} · {{ lst.entries.all|length }} item{{ lst.entries.all|length|pluralize }}</div></div></div>
+      <table>
+        <thead><tr><th>Item</th><th class="num">Count then</th><th class="num">Threshold</th></tr></thead>
+        <tbody>
+        {% for e in lst.entries.all %}
+          <tr><td><a class="strong" href="{% url 'item_detail' e.item.pk %}">{{ e.item.name }}</a><div class="sub-sku">{{ e.item.sku }}</div></td>
+              <td class="num {% if e.count_at_generation <= 0 %}c-out{% else %}c-low{% endif %}">{{ e.count_at_generation }}</td>
+              <td class="num faint">{{ e.limit_at_generation|default:"—" }}</td></tr>
+        {% empty %}<tr><td colspan="3" class="muted">Nothing was running low.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% empty %}
+    <div class="card empty">No lists yet.</div>
+    {% endfor %}
+  </div>
+  <div class="card">
+    <h3 class="card-title">Schedule</h3>
+    <div class="card-sub" style="margin-bottom:16px">Next list {{ schedule.next_run_at|date:"D, M j · g A" }}. Owners get an email each time.</div>
+    {% if request.membership.is_owner %}
+    <form method="post" action="{% url 'low_stock_schedule' %}">{% csrf_token %}
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <button class="btn block" style="margin-top:18px">Save schedule</button>
+    </form>
+    {% else %}<p class="muted">Every {{ schedule.every_days }} days. An Owner can change this.</p>{% endif %}
+    <p class="muted small" style="margin:16px 0 0;line-height:1.5">An item is running low when its count drops below its threshold, or reaches zero.</p>
+  </div>
+</div>
+{% endblock %}

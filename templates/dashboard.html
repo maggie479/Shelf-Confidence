@@ -1,0 +1,94 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Dashboard · Shelf Confidence{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hello">
+  <div>
+    <h2>{{ greeting }}, {{ request.user.first_name|default:request.user.username }}</h2>
+    <p>{% if channel %}Real-time count from Faire · {% if channel.last_successful_sync_at %}updated {{ channel.last_successful_sync_at|ago }}{% else %}not checked yet{% endif %}{% if channel.mode == "SAMPLE" %} · sample data{% endif %}{% else %}Faire isn't connected yet{% endif %}</p>
+    {% if channel.last_error %}<p class="c-out small">Trouble reaching Faire, retrying automatically.</p>{% endif %}
+  </div>
+  <div class="actions">
+    {% if channel and request.membership.is_owner %}
+    <form method="post" action="{% url 'faire_check' %}">{% csrf_token %}<button class="btn secondary">{% icon "refresh" 16 %}Check Faire now</button></form>
+    {% endif %}
+    <a class="btn" href="{% url 'item_add' %}">{% icon "plus" 16 %}Add Product</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="card stat"><div class="label">Total SKUs</div><div class="value">{{ total_skus }}</div><div class="hint">including {{ bundle_count }} bundle{{ bundle_count|pluralize }}</div></div>
+  <div class="card stat"><div class="label">Units in stock</div><div class="value">{{ units_on_hand }}</div><div class="hint">products on hand</div></div>
+  <div class="card stat"><div class="label">Running low</div><div class="value c-low">{{ low_count }}</div><div class="hint">below their threshold</div></div>
+  <div class="card stat"><div class="label">Out of stock</div><div class="value c-out">{{ out_count }}</div><div class="hint">needs a restock</div></div>
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <div class="card-head">
+      <div><h3 class="card-title">Needs attention</h3><div class="card-sub">Products and supplies that are out or running low</div></div>
+      <a class="link-arrow" href="{% url 'live_inventory' %}">View all {% icon "arrow" 14 %}</a>
+    </div>
+    <table>
+      <thead><tr><th>Item · SKU</th><th class="num">On hand</th><th class="num">Threshold</th><th class="num">Status</th></tr></thead>
+      <tbody>
+      {% for r in attention %}
+        <tr>
+          <td><a class="strong" href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a><div class="sub-sku">{{ r.item.sku }}{% if r.item.kind == "SUPPLY" %} · supply{% endif %}</div></td>
+          <td class="num c-{{ r.status }}">{{ r.count }}</td>
+          <td class="num faint">{{ r.item.low_stock_limit|default:"—" }}</td>
+          <td class="num">{% if r.status == "out" %}<span class="pill out">Out now</span>{% else %}<span class="pill low">Running low</span>{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="empty">Everything is above its threshold.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% if attention_more %}<p class="muted small" style="margin:12px 0 0">and {{ attention_more }} more</p>{% endif %}
+  </div>
+
+  <div class="stack">
+    <div class="card">
+      <div class="card-head">
+        <div><h3 class="card-title">Low-Stock List</h3>
+          <div class="card-sub">{% if schedule.is_active %}Every {{ schedule.every_days }} day{{ schedule.every_days|pluralize }}{% else %}Schedule off{% endif %}{% if last_list %} · made {{ last_list.generated_at|date:"D g A" }}{% endif %}</div></div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini"><div class="n">{{ last_list_size }}</div><div class="t">On last list</div></div>
+        <div class="mini"><div class="n c-low">{{ low_count }}</div><div class="t">Low now</div></div>
+        <div class="mini"><div class="n c-out">{{ review_count }}</div><div class="t">To review</div></div>
+      </div>
+      {% if review_count and request.membership.is_owner %}
+        <a class="btn block" href="{% url 'review' %}">Review Faire orders</a>
+      {% else %}
+        <a class="btn block" href="{% url 'low_stock' %}">Open Low-Stock Lists</a>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <div><h3 class="card-title">Forecast</h3><div class="card-sub">From the last 8 weeks of sales</div></div>
+      </div>
+      <div class="mini-stats">
+        <div class="mini"><div class="n c-out">{{ forecast_now }}</div><div class="t">Order now</div></div>
+        <div class="mini"><div class="n c-low">{{ forecast_soon }}</div><div class="t">Order this week</div></div>
+      </div>
+      {% if forecast_next %}<p class="muted small" style="margin:0 0 14px">Next: <span class="strong">{{ forecast_next.item.name }}</span>, order by {{ forecast_next.order_by|date:"M j" }} (about {{ forecast_next.suggested }} units)</p>{% endif %}
+      <a class="btn block" href="{% url 'forecast' %}">Open Forecast</a>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">Reminders</h3></div>
+      {% for r in reminders %}
+        <div class="reminder">
+          <span class="dot {% if r.kind == 'OUT_OF_STOCK' %}red{% endif %}"></span>
+          <div><div class="strong">{{ r.subject }}</div>
+            <div class="muted small">{{ r.created_at|ago }} · {% if r.sent_at %}emailed to Owners{% else %}waiting to send{% endif %}</div></div>
+        </div>
+      {% empty %}
+        <p class="muted" style="margin:0">No reminders yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

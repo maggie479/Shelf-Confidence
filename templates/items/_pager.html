@@ -1,0 +1,7 @@
+{% load ui %}<div class="table-foot">
+  <span>Showing {{ page.object_list|length }} of {{ page.paginator.count }} {{ noun }}</span>
+  <div class="pager">
+    {% if page.has_previous %}<a class="btn secondary sm" href="{% qs page=page.previous_page_number %}">Previous</a>{% else %}<span class="btn secondary sm" style="opacity:.45;cursor:default">Previous</span>{% endif %}
+    {% if page.has_next %}<a class="btn secondary sm" href="{% qs page=page.next_page_number %}">Next</a>{% else %}<span class="btn secondary sm" style="opacity:.45;cursor:default">Next</span>{% endif %}
+  </div>
+</div>

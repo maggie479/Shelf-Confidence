@@ -1,0 +1,17 @@
+{% load ui %}<table>
+  <thead><tr><th>Item</th><th>SKU</th><th>Type</th><th class="num">On hand</th><th class="num">Threshold</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td><a class="strong" href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a></td>
+      <td class="muted">{{ r.item.sku }}</td>
+      <td class="muted">{{ r.item.get_kind_display }}</td>
+      <td class="num c-{{ r.status }}">{{ r.count }}{% if r.is_bundle %}<div class="faint small" style="font-weight:400">can make</div>{% endif %}</td>
+      <td class="num faint">{{ r.item.low_stock_limit|default:"—" }}</td>
+      <td>{% status_pill r.status %}</td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="empty">No items yet. <a class="strong" href="{% url 'item_add' %}">Add one</a>.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

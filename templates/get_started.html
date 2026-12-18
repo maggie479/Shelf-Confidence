@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load ui %}
+{% block page_title %}Get started{% endblock %}
+{% block content %}
+<div class="hello"><div><h2>Let's get your stock in</h2><p>Choose how to bring in your products. You can mix both.</p></div></div>
+<div class="grid-tiles">
+  <a class="card tile" href="{% url 'faire' %}"><div class="tile-icon">{% icon "plug" %}</div><h3>Import from Faire</h3><p>Bring in your products and current stock from Faire. Items are matched by SKU.</p></a>
+  <a class="card tile" href="{% url 'item_add' %}"><div class="tile-icon">{% icon "plus" %}</div><h3>Start from scratch</h3><p>Add your products, bundles and supplies by hand, each with its starting quantity.</p></a>
+  <a class="card tile" href="{% url 'history_upload' %}"><div class="tile-icon">{% icon "upload" %}</div><h3>Upload past sales</h3><p>Optional. Used by the Forecast, together with your Faire sales.</p></a>
+  <a class="card tile" href="{% url 'supply_rules' %}"><div class="tile-icon">{% icon "rules" %}</div><h3>Set supply rules</h3><p>Boxes, labels and baggies get used up automatically with every order.</p></a>
+</div>
+{% endblock %}

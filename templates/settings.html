@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load ui %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="grid-tiles">
+  <a class="card tile" href="{% url 'supply_rules' %}"><div class="tile-icon">{% icon "rules" %}</div><h3>Supply rules</h3><p>{{ rule_count }} rule{{ rule_count|pluralize }}. How boxes, labels and baggies are used up per order.</p></a>
+  <a class="card tile" href="{% url 'low_stock' %}"><div class="tile-icon">{% icon "calendar" %}</div><h3>Low-Stock schedule</h3><p>How often a Low-Stock List is made and emailed to Owners.</p></a>
+  {% if request.membership.is_owner %}
+  <a class="card tile" href="{% url 'faire' %}"><div class="tile-icon">{% icon "plug" %}</div><h3>Faire connection</h3><p>{% if channel %}{{ channel.get_mode_display }}. Import products and check sync status.{% else %}Not connected yet.{% endif %}</p></a>
+  <a class="card tile" href="{% url 'history_upload' %}"><div class="tile-icon">{% icon "upload" %}</div><h3>Past sales</h3><p>{{ history_count }} sale{{ history_count|pluralize }} uploaded. Used by the Forecast.</p></a>
+  <a class="card tile" href="{% url 'team' %}"><div class="tile-icon">{% icon "users" %}</div><h3>Team</h3><p>{{ member_count }} member{{ member_count|pluralize }}. Add Employees.</p></a>
+  <a class="card tile" href="{% url 'get_started' %}"><div class="tile-icon">{% icon "check" %}</div><h3>Getting started</h3><p>The setup steps for a new company.</p></a>
+  {% endif %}
+</div>
+{% endblock %}

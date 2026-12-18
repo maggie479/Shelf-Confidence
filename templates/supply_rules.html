@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'settings' as back %}{% include "partials/crumbs.html" with back=back parent="Settings" here="Supply rules" %}{% endblock %}
+{% block content %}
+<div class="form-page" style="max-width:820px">
+  <h2>Supply rules</h2>
+  <p class="lead">These rules use up your supplies automatically with every Faire order. Items inside a bundle each count.</p>
+  <div class="table-card" style="margin-bottom:16px">
+    <table>
+      <thead><tr><th>Supply</th><th>Rule</th><th></th></tr></thead>
+      <tbody>
+      {% for rule in rules %}
+        <tr><td class="strong">{{ rule.supply.name }}</td><td class="muted">{{ rule }}</td>
+            <td class="num">{% if request.membership.is_owner %}<form class="inline" method="post" action="{% url 'supply_rule_delete' rule.pk %}">{% csrf_token %}<button class="btn secondary sm">Remove</button></form>{% endif %}</td></tr>
+      {% empty %}
+        <tr><td colspan="3" class="empty">No rules yet. Add your <a class="strong" href="{% url 'supply_list' %}">supplies</a> first, then add rules here.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if request.membership.is_owner %}
+  <div class="form-card">
+    <h3 class="card-title">Add a rule</h3>
+    <p class="muted" style="margin:6px 0 18px">Examples: <b>1 Shipping box, per order</b>. <b>1 Baggy, per item, 20 units fit in one</b>: each product is bagged separately and rounded up, so 60 of A + 15 of B = 3 + 1 = 4 baggies.</p>
+    <form method="post" action="{% url 'supply_rule_add' %}">{% csrf_token %}
+      <div class="row-2" style="margin-bottom:20px">{% include "partials/field.html" with field=form.supply %}{% include "partials/field.html" with field=form.basis %}</div>
+      <div class="row-2" style="margin-bottom:20px">{% include "partials/field.html" with field=form.quantity %}{% include "partials/field.html" with field=form.units_per_supply %}</div>
+      <div class="form-foot"><button class="btn">{% icon "plus" 16 %}Add rule</button></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

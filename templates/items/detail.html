@@ -1,0 +1,90 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ item.name }} · Shelf Confidence{% endblock %}
+{% block topbar %}
+  {% if item.kind == "SUPPLY" %}{% url 'supply_list' as back %}{% include "partials/crumbs.html" with back=back parent="Supplies" here=item.name %}
+  {% else %}{% url 'item_list' as back %}{% include "partials/crumbs.html" with back=back parent="Products" here=item.name %}{% endif %}
+{% endblock %}
+{% block actions %}
+  <a class="btn secondary" href="{% url 'item_edit' item.pk %}">{% icon "pencil" 15 %}Edit</a>
+  {% if request.membership.is_owner %}<a class="btn secondary" href="{% url 'item_archive' item.pk %}">Delete</a>{% endif %}
+  {% if item.has_stock %}<a class="btn" href="{% url 'item_restock' item.pk %}">{% icon "restock" 16 %}Record restock</a>{% endif %}
+{% endblock %}
+{% block content %}
+<div class="hello">
+  <div>
+    <h2>{{ item.name }}</h2>
+    <p>{{ item.sku }} · {{ item.get_kind_display }}{% if row.on_faire %} · on Faire{% endif %}</p>
+  </div>
+</div>
+
+<div class="stats" style="grid-template-columns:repeat(3,1fr)">
+  <div class="card stat">
+    <div class="label">{% if item.kind == "BUNDLE" %}Bundles you can make{% else %}On hand{% endif %}</div>
+    <div class="value c-{{ row.status }}">{{ row.count }}</div>
+    <div>{% status_pill row.status %}</div>
+  </div>
+  <div class="card stat">
+    <div class="label">Low-stock threshold</div>
+    <div class="value">{{ item.low_stock_limit|default:"—" }}</div>
+    <div class="hint">flagged as running low below this</div>
+  </div>
+  <div class="card stat">
+    {% if opening_form and request.membership.is_owner %}
+      <div class="label">Starting count</div>
+      <form method="post" action="{% url 'opening_balance' item.pk %}" class="inline-form" style="margin-top:10px">{% csrf_token %}
+        <div class="field"><input type="number" name="quantity" min="0" placeholder="How many now?" required aria-label="Starting count"></div>
+        <button class="btn">Save</button>
+      </form>
+      <div class="hint" style="margin-top:8px">Set once, when you start using Shelf Confidence.</div>
+    {% elif in_bundles %}
+      <div class="label">Part of</div>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">{% for b in in_bundles %}<a class="pill neutral" href="{% url 'item_detail' b.bundle.pk %}">{{ b.bundle.name }} ×{{ b.quantity }}</a>{% endfor %}</div>
+    {% else %}
+      <div class="label">Type</div><div class="value" style="font-size:22px">{{ item.get_kind_display }}</div>
+    {% endif %}
+  </div>
+</div>
+
+{% if components is not None %}
+<div class="card" style="margin-bottom:16px">
+  <div class="card-head"><div><h3 class="card-title">What's in this bundle</h3><div class="card-sub">When this bundle sells, each of these goes down by the amount shown.</div></div></div>
+  <table>
+    <thead><tr><th>Product</th><th class="num">How many</th><th></th></tr></thead>
+    <tbody>
+    {% for part in components %}
+      <tr><td><a class="strong" href="{% url 'item_detail' part.component.pk %}">{{ part.component.name }}</a><div class="sub-sku">{{ part.component.sku }}</div></td>
+          <td class="num">{{ part.quantity }}</td>
+          <td class="num">{% if request.membership.is_owner %}<form class="inline" method="post" action="{% url 'component_remove' item.pk part.pk %}">{% csrf_token %}<button class="btn secondary sm">Remove</button></form>{% endif %}</td></tr>
+    {% empty %}
+      <tr><td colspan="3" class="c-out">Nothing in this bundle yet. Faire orders with it will wait in the review list.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if request.membership.is_owner %}
+  <form method="post" action="{% url 'component_add' item.pk %}" class="inline-form" style="margin-top:16px">{% csrf_token %}
+    {% include "partials/field.html" with field=component_form.component %}
+    {% include "partials/field.html" with field=component_form.quantity %}
+    <button class="btn">{% icon "plus" 16 %}Add</button>
+  </form>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if item.has_stock %}
+<div class="table-card">
+  <div style="padding:18px 16px 4px"><h3 class="card-title">History</h3><div class="card-sub">Every change to this count, newest first. Nothing here is ever edited or deleted.</div></div>
+  <table>
+    <thead><tr><th>When</th><th>What</th><th class="num">Change</th><th>Details</th></tr></thead>
+    <tbody>
+    {% for m in movements %}
+      <tr><td class="muted">{{ m.occurred_at|date:"M j, Y · g:i A" }}</td><td class="strong">{{ m.get_type_display }}</td>
+          <td class="num {% if m.quantity < 0 %}c-out{% else %}c-in{% endif %}">{% if m.quantity > 0 %}+{% endif %}{{ m.quantity }}</td>
+          <td class="muted">{{ m.details }}</td></tr>
+    {% empty %}
+      <tr><td colspan="4" class="empty">No changes yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

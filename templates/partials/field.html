@@ -1,0 +1,10 @@
+{% load ui %}<div class="field{% if field.errors %} has-error{% endif %}">
+  {% if field.widget_type == "checkbox" %}
+    <label class="check-row strong" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+  {% else %}
+    <label class="lbl" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required or field.field.shows_required %} <span class="req">*</span>{% endif %}</label>
+    {{ field }}
+  {% endif %}
+  {% for e in field.errors %}<div class="field-error">{% icon "alert" 15 %}{{ e }}</div>{% endfor %}
+  {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+</div>

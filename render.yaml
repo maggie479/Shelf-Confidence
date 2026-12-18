@@ -1,0 +1,15 @@
+# Render Blueprint for the Shelf Confidence online demo.
+services:
+  - type: web
+    name: shelf-confidence
+    runtime: python
+    plan: free
+    buildCommand: ./build.sh
+    startCommand: ./start.sh
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true

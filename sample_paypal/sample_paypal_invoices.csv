@@ -1,0 +1,5 @@
+"Date","Time","Name","Type","Status","Gross","Transaction ID","Item Title","Item ID","Quantity","Invoice Number"
+"12/15/2026","10:12:00","Maple Street Gifts","Invoice Payment","Completed","96.00","SAMPLE-TX-001","Lavender Candle","CND-LAV","8","INV-2001"
+"12/15/2026","10:12:00","Maple Street Gifts","Invoice Payment","Completed","45.00","SAMPLE-TX-001","Candle Gift Set (3)","GIFT-3","1","INV-2001"
+"12/16/2026","14:40:00","The Corner Nook","Invoice Payment","Completed","36.00","SAMPLE-TX-002","Cedar Candle","CND-CED","3","INV-2002"
+"12/16/2026","16:05:00","Harbor Home","Invoice Payment","Pending","60.00","SAMPLE-TX-003","Citrus Candle","CND-CIT","5","INV-2003"

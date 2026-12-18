@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Create account · Shelf Confidence{% endblock %}
+{% block content %}
+<div class="auth-card" style="max-width:480px">
+  <div class="form-card">
+    <h2 style="margin:0 0 4px;font-size:22px">Create your company account</h2>
+    <p class="muted" style="margin:0 0 20px">You'll be the Owner. You can add Employees later.</p>
+    <form method="post" novalidate>{% csrf_token %}
+      {% for field in form %}{% include "partials/field.html" %}{% endfor %}
+      <button class="btn block lg" style="margin-top:4px">Create account</button>
+    </form>
+  </div>
+  <p class="muted" style="text-align:center">Already have an account? <a class="strong" href="{% url 'login' %}">Sign in</a></p>
+</div>
+{% endblock %}

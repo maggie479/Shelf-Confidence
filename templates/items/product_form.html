@@ -1,0 +1,78 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{% if adding %}Add Product{% else %}Edit {{ item.name }}{% endif %} · Shelf Confidence{% endblock %}
+{% block topbar %}
+  {% if adding %}{% url 'item_list' as back %}{% include "partials/crumbs.html" with back=back parent="Products" here="Add Product" %}
+  {% else %}{% url 'item_detail' item.pk as back %}{% include "partials/crumbs.html" with back=back parent=item.name here="Edit" %}{% endif %}
+{% endblock %}
+{% block search %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  {% if adding %}
+    <h2>Add a product</h2>
+    <p class="lead">Record a new product and its details. Fields marked <span class="req">*</span> are required.</p>
+  {% else %}
+    <h2>Edit {{ item.name }}</h2>
+    <p class="lead">Change its name, SKU or threshold. To change the count, <a class="strong" href="{% url 'item_restock' item.pk %}">record a restock</a>.</p>
+  {% endif %}
+
+  <form method="post" novalidate>{% csrf_token %}
+    {% if form.non_field_errors %}<ul class="messages"><li class="error">{% icon "alert" 16 %}{{ form.non_field_errors|join:" " }}</li></ul>{% endif %}
+
+    {% if adding %}
+    <div class="form-card">
+      <div class="field">
+        <span class="lbl">Type <span class="req">*</span></span>
+        <div class="options">
+          {% for choice in form.kind %}
+            <label class="option" for="{{ choice.id_for_label }}">{{ choice.tag }}
+              <span>{{ choice.choice_label }}
+                <small>{% if choice.data.value == "PRODUCT" %}Something you sell{% elif choice.data.value == "BUNDLE" %}A set of products{% else %}Box, label, baggy…{% endif %}</small></span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="form-card">
+      {% include "partials/field.html" with field=form.name %}
+      {% include "partials/field.html" with field=form.sku %}
+    </div>
+
+    {% if adding and form.add_to_bundle %}
+    <div class="form-card" id="bundle-card">
+      {% include "partials/field.html" with field=form.add_to_bundle %}
+    </div>
+    {% endif %}
+
+    <div class="form-card">
+      <div class="row-2">
+        {% if adding %}<div id="start-box">{% include "partials/field.html" with field=form.start_quantity %}</div>{% endif %}
+        {% include "partials/field.html" with field=form.low_stock_limit %}
+      </div>
+    </div>
+
+    <div class="form-foot">
+      <span class="note">Your entries are kept if saving fails.</span>
+      <a class="btn secondary lg" href="{% if adding %}{% url 'item_list' %}{% else %}{% url 'item_detail' item.pk %}{% endif %}">Cancel</a>
+      <button class="btn lg">{% icon "check" 16 %}Save {% if adding %}product{% else %}changes{% endif %}</button>
+    </div>
+  </form>
+</div>
+{% if adding %}
+<script>
+  // Bundles have no stock of their own; only Products can join a bundle.
+  (function () {
+    var radios = document.querySelectorAll('input[name="kind"]');
+    function update() {
+      var kind = (document.querySelector('input[name="kind"]:checked') || {}).value;
+      var start = document.getElementById('start-box'), bundle = document.getElementById('bundle-card');
+      if (start) start.style.display = kind === 'BUNDLE' ? 'none' : '';
+      if (bundle) bundle.style.display = kind === 'PRODUCT' ? '' : 'none';
+    }
+    radios.forEach(function (r) { r.addEventListener('change', update); });
+    update();
+  })();
+</script>
+{% endif %}
+{% endblock %}

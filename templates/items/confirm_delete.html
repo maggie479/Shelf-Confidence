@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load ui %}
+{% block topbar %}{% url 'item_detail' item.pk as back %}{% include "partials/crumbs.html" with back=back parent=item.name here="Delete" %}{% endblock %}
+{% block search %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h2 style="margin-top:0">Delete {{ item.name }}?</h2>
+    <p class="muted" style="line-height:1.5">It will disappear from your lists and the Dashboard. Its past stock history is kept, so your records stay complete.</p>
+    <form method="post" class="form-foot" style="margin-top:20px">{% csrf_token %}
+      <a class="btn secondary" href="{% url 'item_detail' item.pk %}">Cancel</a>
+      <button class="btn danger">Yes, delete it</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

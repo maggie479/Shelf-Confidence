@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}Supplies · Shelf Confidence{% endblock %}
+{% block page_title %}Supplies{% endblock %}
+{% block search %}<form class="search" method="get" action="{% url 'supply_list' %}" role="search">{% icon "search" 16 %}<input type="text" name="q" placeholder="Search supplies or SKU" value="{{ q }}" aria-label="Search supplies or SKU"></form>{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'item_add' %}?kind=SUPPLY">{% icon "plus" 16 %}Add Supply</a>{% endblock %}
+{% block content %}
+<p class="muted" style="margin:0 0 16px">Boxes, labels, baggies and anything else used to ship orders. Every Faire order uses them up through your <a class="strong" href="{% url 'supply_rules' %}">supply rules</a>.</p>
+{% include "items/_toolbar.html" with noun="supplies" %}
+<div class="table-card">
+  <table>
+    <thead><tr><th>Supply</th><th>SKU</th><th class="num">On hand</th><th class="num">Threshold</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in page %}
+      <tr>
+        <td><a class="strong" href="{% url 'item_detail' r.item.pk %}">{{ r.item.name }}</a></td>
+        <td class="muted">{{ r.item.sku }}</td>
+        <td class="num c-{{ r.status }}">{{ r.count }}</td>
+        <td class="num faint">{{ r.item.low_stock_limit|default:"—" }}</td>
+        <td>{% status_pill r.status %}</td>
+        <td class="num"><a class="edit-link" href="{% url 'item_edit' r.item.pk %}" title="Edit" aria-label="Edit {{ r.item.name }}">{% icon "pencil" 16 %}</a></td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="empty">{% if q %}No supplies match “{{ q }}”.{% else %}No supplies yet. <a class="strong" href="{% url 'item_add' %}?kind=SUPPLY">Add one</a>.{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% include "items/_pager.html" with noun="supplies" %}
+</div>
+{% endblock %}

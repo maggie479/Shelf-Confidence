@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% load ui %}
+{% block title %}{{ title }} · Shelf Confidence{% endblock %}
+{% block topbar %}{% url crumb_url as back %}{% include "partials/crumbs.html" with back=back parent=crumb here=title %}{% endblock %}
+{% block search %}{% endblock %}
+{% block content %}
+<div class="form-page">
+  <h2>{{ title }}</h2>
+  {% if intro %}<p class="lead">{{ intro }}</p>{% endif %}
+  <form method="post" novalidate>{% csrf_token %}
+    <div class="form-card">{% for field in form %}{% include "partials/field.html" %}{% endfor %}</div>
+    <div class="form-foot">
+      <a class="btn secondary lg" href="{{ back }}">Cancel</a>
+      <button class="btn lg">{% icon "check" 16 %}{{ button }}</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
